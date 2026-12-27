@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Orçamento">
@@ -46,7 +46,7 @@
   .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
   .med{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px}
   .med .t{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c7d0e3}
-  .med .t i{width:8px;height:8px;border-radius:50%}
+  .med .t i{width:8px;height:8px;border-radius:50%;flex:none}
   .med .v{font-size:24px;font-weight:800;margin-top:8px;letter-spacing:-.01em}
   .med .de{font-size:12px;color:#9aa7c2;margin-top:1px}
   .med .b{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
@@ -66,6 +66,20 @@
   .seg button{white-space:nowrap;border:0;background:none;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--mudo)}
   .seg button.on{background:#fff;color:var(--txt);box-shadow:0 1px 2px rgba(16,24,40,.12)}
   .grade{display:grid;gap:14px}
+  body{overflow-x:clip} .grade>*,.card,.sec>*,.wrap>*{min-width:0} .rolagem{max-width:100%}
+  .seg{flex-wrap:wrap;max-width:100%}
+  .grp[data-fg],.grp[data-fgd]{cursor:pointer}
+  .grp.sel{background:#eef0f4;margin:0 -8px;padding:10px 8px;border-radius:10px;border-bottom-color:transparent}
+  .sems{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .semc{display:grid;gap:2px;text-align:left;background:var(--card);border:1.5px solid var(--linha);border-radius:14px;padding:12px;min-width:0}
+  .semc.at{border-color:#c5cad6} .semc.on{border-color:var(--dia);box-shadow:0 0 0 3px rgba(18,153,138,.14)}
+  .semc .st{font-size:12px;font-weight:800;letter-spacing:.02em} .semc .sd{font-size:11px;color:var(--mudo);line-height:1.35}
+  .semc b{font-size:20px;font-weight:800;margin-top:4px;letter-spacing:-.01em}
+  .semc .tr{display:block;height:5px;border-radius:3px;background:#eceef2;overflow:hidden;margin-top:6px} .semc .tr i{display:block;height:100%;border-radius:3px}
+  .semc .ss{font-size:12px;font-weight:800;margin-top:4px}
+  .semc.tot{grid-column:1/-1;background:var(--tinta);border-color:var(--tinta);color:#fff} .semc.tot .sd{color:#b6c0d6} .semc.tot b{font-size:26px}
+  .semc.tot.on{box-shadow:0 0 0 3px rgba(18,153,138,.35)}
+  @media (min-width:900px){.sems{grid-template-columns:repeat(4,1fr) 1.4fr} .semc.tot{grid-column:auto}}
   svg text{font-family:inherit}
   .barra-g{cursor:pointer}
   .rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -157,7 +171,7 @@
   /* navegação */
   nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
       border-top:1px solid var(--linha);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
-  nav button{border:0;background:none;display:grid;justify-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#98a2b3;padding:4px 8px}
+  nav button{border:0;background:none;display:grid;justify-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#98a2b3;padding:4px 3px;white-space:nowrap;min-width:0}
   nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   nav button.on{color:var(--tinta)}
 
@@ -226,6 +240,7 @@
 
   <nav id="nav">
     <button data-aba="painel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</button>
+    <button data-aba="dia"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M7.5 16v-3M12 16v-6M16.5 16v-4.5"/></svg>Dia a dia</button>
     <button data-aba="compras"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7zM9 7a3 3 0 0 1 6 0"/></svg><span>Compras<b id="selNovas"></b></span></button>
     <button data-aba="ciclo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Ciclo</button>
     <button data-aba="metas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Metas</button>
@@ -259,6 +274,7 @@ const pagDe = c => new Date(c.getFullYear(), c.getMonth() + 2, 1);   // mês do 
 const nomeCurto = c => { const f = pagDe(c); return MES[f.getMonth()] + '/' + String(f.getFullYear()).slice(2); };
 const nomeLongo = c => { const f = fimDe(c); return `${c.getDate()} ${MES[c.getMonth()]} – ${f.getDate()} ${MES[f.getMonth()]}`; };
 const TIPO = {dia:{n:'Dia a dia', cor:'var(--dia)', cl:'var(--dia-cl)'}, parc:{n:'Parcelados/Sazonais', cor:'var(--parc)', cl:'var(--parc-cl)'}, fixo:{n:'Outros', cor:'var(--fixo)', cl:'var(--fixo-cl)'}, cir:{n:'Cirurgia', cor:'var(--cir)', cl:'var(--cir-cl)'}};
+const ehProv = x => x.origem === 'manual' && String(x.texto || '').startsWith('Provis');   // lançada à mão até o banco ou o SMS trazer
 const gnome = g => g === 'Outros' ? 'Sem classificação' : g;   // tipo de compra ainda sem regra (não confundir com a meta Outros)
 const TIPOS = ['dia', 'fixo', 'parc'];
 // filtro de tipo: 'tudo', 'cir' ou um ou mais tipos juntos ('dia+parc')
@@ -267,7 +283,7 @@ const temTipo = (f, t) => f.split('+').includes(t);
 const hoje = new Date(); hoje.setHours(0,0,0,0);
 const atual = cicloDe(hoje);
 let sel = atual, aba = 'painel', filtro = 'tudo', periodo = 12, verCir = false;
-let gruposBase = [], aviso = '', comp = [], compErro = '', futuras = false, fGrupoC = '', qtdVis = 150, soNovas = false, fMeta = '', pend = [], resumo = [], metas = {}, cartoes = [], lanc = [], busca = '', fCartao = '', fGrupo = '', resumoF = [], porCartao = false, erroCart = '', cartAberto = false, planos = [], metasCorr = 0, manualAberto = false, avisoManual = '', lancErro = '', avisoPlano = ''; const selCart = new Set();
+let gruposBase = [], aviso = '', comp = [], compErro = '', futuras = false, fGrupoC = '', qtdVis = 150, soNovas = false, fMeta = '', pend = [], resumo = [], metas = {}, cartoes = [], lanc = [], busca = '', fCartao = '', fGrupo = '', resumoF = [], porCartao = false, erroCart = '', cartAberto = false, planos = [], metasCorr = 0, manualAberto = false, avisoManual = '', semSel = 'auto', fGrupoD = '', lancErro = '', avisoPlano = ''; const selCart = new Set();
 
 // ---------- dados ----------
 async function carregarBase() {
@@ -388,7 +404,7 @@ function desenharTopo() {
     </div>
     <div class="duo">${TIPOS.map(t => medidor(t, c)).join('')}</div>`;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
-  const nn = comp.filter(x => x.criada_em > vistoEm()).length; $('selNovas').textContent = nn ? ' ' + nn : '';
+  const nn = comp.filter(x => x.criada_em > vistoEm()).length; $('selNovas').textContent = nn ? ' ' + (nn > 99 ? '99+' : nn) : '';
 }
 
 const segPeriodo = () => `<div class="seg">${[6, 12, 18, 24].map(n => `<button data-periodo="${n}" class="${periodo === n ? 'on' : ''}">${n} meses</button>`).join('')}</div>`;
@@ -450,7 +466,7 @@ function grupos(c, comparar) {
   if (!gs.length) return '<div class="vazio">Sem gastos neste ciclo.</div>';
   return gs.map(([g, v]) => { const a = ant[g]; let d = '';
     if (comparar && a > 0) d = `<span class="d" style="color:${v > a ? 'var(--ruim)' : 'var(--mudo)'}">média ${brl(a)}</span>`;
-    return `<div class="grp"><span>${esc(gnome(g))}${d}</span><b>${brl(v)} <span style="font-weight:600;color:var(--mudo);font-size:12px">${pct(v, tot)}%</span></b><div class="tr"><i style="width:${Math.max(0, v) / max * 100}%"></i></div></div>`; }).join('');
+    return `<div class="grp ${aba === 'ciclo' && fGrupo === g ? 'sel' : ''}" data-fg="${esc(g)}"><span>${esc(gnome(g))}${d}</span><b>${brl(v)} <span style="font-weight:600;color:var(--mudo);font-size:12px">${pct(v, tot)}%</span></b><div class="tr"><i style="width:${Math.max(0, v) / max * 100}%"></i></div></div>`; }).join('');
 }
 
 // ---------- telas ----------
@@ -481,7 +497,7 @@ function telaPainel() {
     ${chipsCartao()}
     <div class="grade g2">
       <div class="card">${grafico()}</div>
-      <div class="card"><div class="sec" style="margin:0 0 4px"><div><h2 style="font-size:15px">Tipos de compra · ${nomeCurto(atual)}</h2><p>Ao lado do nome, a média dos 3 ciclos anteriores (em vermelho quando já passou dela)</p></div></div>${grupos(atual, true)}</div>
+      <div class="card"><div class="sec" style="margin:0 0 4px"><div><h2 style="font-size:15px">Tipos de compra · ${nomeCurto(atual)}</h2><p>Ao lado do nome, a média dos 3 ciclos anteriores (em vermelho quando já passou dela). Toque num tipo para ver as compras.</p></div></div>${grupos(atual, true)}</div>
     </div>
     <div class="sec"><div><h2>Resumo por mês de pagamento</h2><p>Barras = % da meta consumida${filtro === 'tudo' ? ' (dia a dia, outros e parcelado, nessa ordem)' : ''}</p></div></div>
     <div class="card">${listaCiclos(0, periodo - 1, true)}</div>${quadroCir()}`;
@@ -538,7 +554,7 @@ function telaCompras() {
       ? `<select data-nparc="${x.compra_id}" aria-label="Parcelas" class="${x.parc_ok ? '' : 'pede'}">${x.parc_ok ? '' : '<option value="">Parcelas?</option>'}${Array.from({length: 24}, (_, i) => i + 1).map(n => `<option value="${n}" ${x.parc_ok && n === x.parcelas ? 'selected' : ''}>${n === 1 ? 'À vista' : n + 'x'}</option>`).join('')}</select>`
       : `<span class="fixa">${x.parcelas > 1 ? `Parcela ${x.parcela}/${x.parcelas}` : 'À vista'}</span>`;
     linhas += `<div class="cp ${x.conta ? '' : 'fora'}"><div class="cp1"><div style="min-width:0"><div class="loja">${nova ? '<i class="selo" style="background:#fef0c7;color:#93370d">nova</i> ' : ''}${esc(x.loja || x.texto || 'Compra')}</div>
-        <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)} · ${sms ? 'SMS' : (x.origem === 'manual' ? `manual · <a href="#" data-manual-del="${x.compra_id}">excluir</a>` : 'banco')}${x.cartao ? ' · ' + esc(apelido(x.cartao)) : ''} · paga em ${nomeCurto(new Date(...x.ciclo.split('-').map((v, i) => i === 1 ? v - 1 : +v)))}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}</div></div>
+        <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)} · ${sms ? 'SMS' : (x.origem === 'manual' ? `${ehProv(x) ? '<b>provisória</b> (sai quando o banco lançar)' : 'manual'} · <a href="#" data-manual-del="${x.compra_id}">excluir</a>` : 'banco')}${x.cartao ? ' · ' + esc(apelido(x.cartao)) : ''} · paga em ${nomeCurto(new Date(...x.ciclo.split('-').map((v, i) => i === 1 ? v - 1 : +v)))}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}</div></div>
         <div class="v">${brl(sms ? x.valor_total : x.valor, 2)}</div></div>
       <div class="cp2">${parc}
         <select data-tipo="${x.compra_id}" aria-label="Meta"><option value="">${x.tipo_fixado ? 'Voltar ao automático' : 'Meta: ' + TIPO[x.tipo].n}</option>${[...TIPOS, 'cir'].map(t => `<option value="${t}" ${x.tipo_fixado && x.tipo === t ? 'selected' : ''}>→ ${TIPO[t].n}</option>`).join('')}</select>
@@ -570,20 +586,93 @@ function telaCiclo() {
       <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${x.data_compra ? 'compra ' + new Date(x.data_compra + 'T12:00:00').toLocaleDateString('pt-BR') + ' · ' : ''}parcela ${x.parcela}/${x.parcelas}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''} · <b>prevista</b>: o banco ainda não lançou</div></div>
       <div class="v">${brl(x.valor, 2)}</div><span class="pil" style="cursor:default">Guardada</span></div>`;
     return `<div class="lin ${fora ? 'fora' : ''}"><div style="min-width:0"><div class="loja">${esc(x.loja || x.texto || 'Compra')}</div>
-      <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)}${x.parcelas > 1 ? ` · parcela ${x.parcela}/${x.parcelas}` : ''}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.prevista ? ' · <b>prevista</b> (o banco ainda não lançou)' : ''}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}${Number(x.valor) < 0 ? ' · estorno' : ''}${x.origem === 'sms' ? ` · SMS · <a href="#" data-reparc="${x.compra_id}">mudar parcelas</a>` : ''}${x.origem === 'manual' ? ` · manual · <a href="#" data-manual-del="${x.compra_id}">excluir</a>` : ''}</div>
+      <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)}${x.parcelas > 1 ? ` · parcela ${x.parcela}/${x.parcelas}` : ''}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.prevista ? ' · <b>prevista</b> (o banco ainda não lançou)' : ''}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}${Number(x.valor) < 0 ? ' · estorno' : ''}${x.origem === 'sms' ? ` · SMS · <a href="#" data-reparc="${x.compra_id}">mudar parcelas</a>` : ''}${x.origem === 'manual' ? ` · ${ehProv(x) ? '<b>provisória</b>' : 'manual'} · <a href="#" data-manual-del="${x.compra_id}">excluir</a>` : ''}</div>
       <select data-tipo="${x.compra_id}" aria-label="Meta em que a compra entra"><option value="">${x.tipo_fixado ? 'Voltar ao automático' : 'Meta: ' + TIPO[x.tipo].n}</option>${[...TIPOS, 'cir'].map(t => `<option value="${t}" ${x.tipo_fixado && x.tipo === t ? 'selected' : ''}>→ ${TIPO[t].n}</option>`).join('')}</select>
       <select data-grupo="${x.compra_id}" aria-label="Tipo de compra">${todosGrupos.map(g => `<option value="${esc(g)}" ${g === x.grupo ? 'selected' : ''}>${esc(gnome(g))}</option>`).join('')}<option value="__novo">+ Novo tipo…</option></select></div>
       <div class="v">${brl(x.valor, 2)}</div>
       <button class="pil ${x.rotina ? '' : 'off'}" data-tog="${x.compra_id}" ${x.cartao_conta ? '' : 'disabled'}>${x.rotina ? '✓ Contando' : '✕ Fora'}</button></div>`; }).join('');
   return `<div class="sec"><div><h2>Tipos de compra</h2><p>${nomeLongo(sel)}</p></div>${segFiltro()}</div>
     ${chipsCartao()}
-    <div class="grade g2"><div class="card">${grupos(sel, false)}</div>
-    <div class="card"><div class="filtros">
+    <div class="grade g2"><div class="card"><p class="nota" style="margin:0 0 4px">Toque num tipo para ver só as compras dele${fGrupo ? ' · <a href="#" data-fg="">mostrar todos</a>' : ''}</p>${grupos(sel, false)}</div>
+    <div class="card" id="listaLanc"><div class="filtros">
         <input id="busca" type="search" placeholder="Buscar loja…" value="${esc(busca)}">
         <select id="fGrupo"><option value="">Todos os tipos</option>${gruposDisp.map(g => `<option value="${esc(g)}" ${g === fGrupo ? 'selected' : ''}>${esc(gnome(g))}</option>`).join('')}</select>
       </div>
       <p class="nota" style="margin:4px 0 0">${vis.length} lançamentos · ${brl(soma, 2)} ${selCart.size ? 'nos cartões marcados' : 'contando no orçamento'}</p>
       ${lancErro ? `<div class="aviso">Não consegui ler os lançamentos deste mês: ${esc(lancErro)}</div>` : ''}${linhas || '<div class="vazio">Nenhum lançamento com esses filtros.</div>'}</div></div>`;
+}
+
+// ---------- módulo Dia a dia: o mês atual em 4 semanas ----------
+function semanasDia() {
+  const ini = atual, fim = fimDe(atual), diasTot = Math.round((fim - ini) / 864e5) + 1;
+  const M = metaDe(atual, 'dia'), hojeIdx = Math.max(0, Math.min(diasTot - 1, Math.round((hoje - ini) / 864e5))), semAtual = Math.min(3, Math.floor(hojeIdx / 7));
+  const itens = lanc.filter(x => x.tipo === 'dia' && x.conta && x.ciclo === iso(atual)).map(x => {
+    const d = x.data_compra ? new Date(x.data_compra + 'T12:00:00') : new Date(x.quando); d.setHours(0, 0, 0, 0);
+    const idx = Math.max(0, Math.min(diasTot - 1, Math.round((d - ini) / 864e5)));
+    return {...x, _d: d, _sem: Math.min(3, Math.floor(idx / 7))}; });
+  const sems = [0, 1, 2, 3].map(i => { const de = i * 7, ate = i === 3 ? diasTot - 1 : de + 6, dias = ate - de + 1;
+    const d1 = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + de), d2 = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + ate);
+    return {i, dias, d1, d2, gasto: itens.reduce((s, x) => s + (x._sem === i ? Number(x.valor) : 0), 0), meta: M * dias / diasTot,
+      estado: i < semAtual ? 'encerrada' : (i === semAtual ? 'atual' : 'a começar')}; });
+  // meta justa: o que sobrou da meta do mês depois das semanas encerradas, repartido pelos dias que faltam
+  const antes = sems.filter(s => s.i < semAtual).reduce((t, s) => t + s.gasto, 0), diasRest = diasTot - semAtual * 7;
+  sems.forEach(s => { s.justa = s.i >= semAtual && M > 0 ? Math.max(0, M - antes) * s.dias / diasRest : null; });
+  const total = sems.reduce((t, s) => t + s.gasto, 0);
+  return {sems, itens, M, total, diasTot, hojeIdx, semAtual, diasFaltam: diasTot - hojeIdx - 1};
+}
+function graficoDia(S, selS) {
+  const cheio = v => Math.round(v).toLocaleString('pt-BR');
+  const L = 90, W = 4 * L, H = 268, base = 170, topo = 44;
+  const max = Math.max(1, ...S.sems.map(s => Math.max(s.gasto, s.meta, s.justa || 0)));
+  const y = v => base - (base - topo) * Math.max(0, v) / max;
+  let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:560px;display:block;margin:0 auto" role="img" aria-label="Gasto do dia a dia por semana">`;
+  S.sems.forEach(s => { const x = s.i * L + 20, w = L - 40, cx = s.i * L + L / 2, m = s.meta, est = m > 0 && s.gasto > m, fut = s.estado === 'a começar';
+    const halo = 'paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"', ym = y(m), yt = y(s.gasto);
+    const perto = m > 0 && yt - ym >= 0 && yt - ym < 30, gastoY = perto ? ym - 19 : yt - 7, metaY = est ? ym + 13 : ym - 6;
+    g += `<g class="barra-g" data-sem="${s.i}"><rect x="${s.i * L + 3}" y="0" width="${L - 6}" height="${H}" rx="10" fill="${selS === s.i ? '#e6f4f1' : (s.estado === 'atual' ? '#f1f3f7' : 'transparent')}" ${selS === s.i ? 'stroke="#12998a" stroke-width="1.5"' : ''}/>
+      ${s.gasto > 0 ? `<rect x="${x}" y="${yt}" width="${w}" height="${base - yt}" rx="4" fill="${est ? '#d92d20' : 'var(--dia)'}"/>` : ''}
+      ${m > 0 ? `<line x1="${x - 8}" x2="${x + w + 8}" y1="${ym}" y2="${ym}" stroke="#0b1220" stroke-width="2.5" stroke-linecap="round"/><text x="${cx}" y="${metaY}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#667085" ${halo}>${cheio(m)}</text>` : ''}
+      ${s.justa != null && Math.abs(s.justa - m) >= 1 ? `<line x1="${x - 8}" x2="${x + w + 8}" y1="${y(s.justa)}" y2="${y(s.justa)}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 4"/>` : ''}
+      ${s.gasto || !fut ? `<text x="${cx}" y="${gastoY}" text-anchor="middle" font-size="14" font-weight="800" fill="${est ? '#d92d20' : '#0f172a'}" ${halo}>${cheio(s.gasto)}</text>` : ''}
+      <text x="${cx}" y="${base + 22}" text-anchor="middle" font-size="14" font-weight="${s.estado === 'atual' ? 800 : 600}" fill="${s.estado === 'atual' ? '#0b1220' : '#667085'}">Semana ${s.i + 1}</text>
+      <text x="${cx}" y="${base + 37}" text-anchor="middle" font-size="10.5" fill="#98a2b3">${dm(s.d1)} a ${dm(s.d2)}</text>
+      ${m > 0 && !fut ? (() => { const f = Math.round((m - s.gasto) / m * 100), neg = s.gasto > m;
+        return `<rect x="${cx - 27}" y="${base + 45}" width="54" height="17" rx="8.5" fill="${neg ? '#fee4e2' : '#dcfae6'}"/><text x="${cx}" y="${base + 57.5}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${neg ? '#b42318' : '#067647'}">${neg ? '−' + Math.abs(f) : f}%</text>
+          <text x="${cx}" y="${base + 77}" text-anchor="middle" font-size="11" font-weight="700" fill="${neg ? '#b42318' : '#067647'}">${neg ? '−' : ''}${cheio(Math.abs(m - s.gasto))}</text>`; })()
+        : `<text x="${cx}" y="${base + 58}" text-anchor="middle" font-size="10.5" fill="#98a2b3">${fut ? 'a começar' : ''}</text>`}</g>`; });
+  return g + `</svg><div class="leg"><span><i style="background:var(--dia)"></i>Gasto da semana</span><span><i style="background:#0b1220;height:3px;vertical-align:3px"></i>Meta da semana</span>
+    <span><i style="background:#7c3aed;height:3px;vertical-align:3px"></i>Tracejado = meta justa (o que sobrou do mês, repartido pelos dias que faltam)</span><span>% e valor embaixo = folga (vermelho = passou)</span></div>`;
+}
+function telaDia() {
+  const S = semanasDia(), selS = semSel === 'auto' ? S.semAtual : semSel, saldo = S.M - S.total;
+  const doPer = S.itens.filter(x => selS === 'mes' || x._sem === selS);
+  const por = {}; doPer.forEach(x => por[x.grupo] = (por[x.grupo] || 0) + Number(x.valor));
+  const gs = Object.entries(por).sort((a, b) => b[1] - a[1]), totPer = gs.reduce((s, x) => s + x[1], 0), maxG = Math.max(1, ...gs.map(x => x[1]));
+  const lista = doPer.filter(x => !fGrupoD || x.grupo === fGrupoD).sort((a, b) => b._d - a._d || Number(b.valor) - Number(a.valor));
+  const somaL = lista.reduce((s, x) => s + Number(x.valor), 0);
+  const nomePer = selS === 'mes' ? 'mês inteiro' : `semana ${selS + 1} (${dm(S.sems[selS].d1)} a ${dm(S.sems[selS].d2)})`;
+  const cartoesSem = S.sems.map(s => { const m = s.justa != null && s.estado !== 'encerrada' ? s.justa : s.meta, sobra = m - s.gasto, fut = s.estado === 'a começar';
+    return `<button class="semc ${selS === s.i ? 'on' : ''} ${s.estado === 'atual' ? 'at' : ''}" data-sem="${s.i}">
+      <span class="st">Semana ${s.i + 1}${s.estado === 'atual' ? ' <i class="selo">atual</i>' : ''}</span><span class="sd">${dm(s.d1)} a ${dm(s.d2)} · ${s.dias} dias</span>
+      <b>${brl(s.gasto)}</b><span class="sd">${S.M > 0 ? 'meta ' + brl(s.meta) + (s.justa != null && Math.abs(s.justa - s.meta) >= 1 ? ' · justa ' + brl(s.justa) : '') : 'sem meta'}</span>
+      ${S.M > 0 ? `<span class="tr"><i style="width:${Math.min(100, m > 0 ? Math.max(0, s.gasto) / m * 100 : (s.gasto > 0 ? 100 : 0))}%;background:${s.gasto > m ? 'var(--ruim)' : 'var(--dia)'}"></i></span>
+      <span class="ss" style="color:${fut ? 'var(--mudo)' : (sobra < 0 ? 'var(--ruim)' : '#067647')}">${fut ? 'a começar' : (sobra < 0 ? 'passou ' + brl(-sobra) : 'sobra ' + brl(sobra))}</span>` : ''}</button>`; }).join('');
+  const porDia = S.M > 0 && S.diasFaltam > 0 ? Math.max(0, saldo) / S.diasFaltam : null;
+  return `<div class="sec"><div><h2>Dia a dia · ${nomeCurto(atual)}</h2><p>${nomeLongo(atual)} · hoje é o dia ${S.hojeIdx + 1} de ${S.diasTot}. A meta de cada semana é a meta do mês repartida pelos dias da semana. Toque numa semana para ver as compras dela.</p></div></div>
+    ${lancErro ? `<div class="aviso">Não consegui ler os lançamentos: ${esc(lancErro)}</div>` : ''}
+    <div class="sems">${cartoesSem}
+      <button class="semc tot ${selS === 'mes' ? 'on' : ''}" data-sem="mes"><span class="st">Saldo do mês</span><span class="sd">gasto ${brl(S.total)}${S.M > 0 ? ' de ' + brl(S.M) : ''}</span>
+        <b style="color:${S.M > 0 ? (saldo < 0 ? '#fda29b' : '#75e0a7') : '#fff'}">${S.M > 0 ? brl(saldo) : brl(S.total)}</b>
+        <span class="sd">${S.M > 0 ? (saldo < 0 ? 'a meta do mês já foi ultrapassada' : (porDia != null ? `dá para gastar ${brl(porDia)} por dia nos ${S.diasFaltam} dias que faltam` : 'último dia do mês')) : 'defina a meta do Dia a dia na tela Metas'}</span></button></div>
+    <div class="card" style="margin-top:14px"><div class="sec" style="margin:0 0 6px"><div><h2 style="font-size:15px">Gasto por semana</h2><p>Toque numa barra para abrir a semana</p></div>
+      <div class="seg">${[['mes', 'Mês'], [0, 'S1'], [1, 'S2'], [2, 'S3'], [3, 'S4']].map(([k, n]) => `<button data-sem="${k}" class="${selS === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>${graficoDia(S, selS)}</div>
+    <div class="grade g2" style="margin-top:14px">
+      <div class="card"><div class="sec" style="margin:0 0 4px"><div><h2 style="font-size:15px">Tipos de compra · ${nomePer}</h2><p>Toque num tipo para ver só as compras dele${fGrupoD ? ' · <a href="#" data-fgd="">mostrar todos</a>' : ''}</p></div></div>
+        ${gs.length ? gs.map(([g, v]) => `<div class="grp ${fGrupoD === g ? 'sel' : ''}" data-fgd="${esc(g)}"><span>${esc(gnome(g))}</span><b>${brl(v)} <span style="font-weight:600;color:var(--mudo);font-size:12px">${pct(v, totPer)}%</span></b><div class="tr"><i style="width:${Math.max(0, v) / maxG * 100}%;background:var(--dia)"></i></div></div>`).join('') : '<div class="vazio">Nenhuma compra neste período.</div>'}</div>
+      <div class="card" id="listaDia"><div class="sec" style="margin:0 0 4px"><div><h2 style="font-size:15px">Compras · ${fGrupoD ? esc(gnome(fGrupoD)) + ' · ' : ''}${nomePer}</h2><p>${lista.length} compras · ${brl(somaL, 2)}</p></div></div>
+        ${lista.map(x => `<div class="lin" style="grid-template-columns:1fr auto"><div style="min-width:0"><div class="loja">${esc(x.loja || x.texto || 'Compra')}</div>
+          <div class="sub"><i style="background:var(--dia)"></i>${dm(x._d)} · ${esc(gnome(x.grupo))}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.origem === 'sms' ? ' · SMS' : (x.origem === 'manual' ? (ehProv(x) ? ' · <b>provisória</b>' : ' · manual') : '')}</div></div><div class="v">${brl(x.valor, 2)}</div></div>`).join('') || '<div class="vazio">Nenhuma compra com esse filtro.</div>'}
+        <p class="nota" style="margin:10px 0 0">Para mudar a classificação de uma compra, use a tela Compras. Compras com data anterior ao dia 22 que caem nesta fatura contam na semana 1.</p></div></div>`;
 }
 
 // metas: campo de texto no formato brasileiro (6.500). Ponto seguido de 3 dígitos = milhar; vírgula = centavos.
@@ -654,7 +743,7 @@ function telaAjustes() {
 
 function desenhar() {
   desenharTopo();
-  $('tela').innerHTML = (aviso ? `<div class="aviso">${esc(aviso)}</div>` : '') + (aba === 'painel' ? telaPainel() : aba === 'compras' ? telaCompras() : aba === 'ciclo' ? telaCiclo() : aba === 'metas' ? telaMetas() : telaAjustes());
+  $('tela').innerHTML = (aviso ? `<div class="aviso">${esc(aviso)}</div>` : '') + (aba === 'painel' ? telaPainel() : aba === 'dia' ? telaDia() : aba === 'compras' ? telaCompras() : aba === 'ciclo' ? telaCiclo() : aba === 'metas' ? telaMetas() : telaAjustes());
   aviso = '';
 }
 async function recarregar(comCiclo = true) {
@@ -665,8 +754,13 @@ async function recarregar(comCiclo = true) {
 
 // ---------- interação ----------
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-aba],[data-ciclo],[data-filtro],[data-passo],[data-tog],[data-cartao],[data-salvar-metas],[data-parc],[data-parc-outro],[data-periodo],[data-selcart],[data-selgrupo],[data-ddcart],[data-vercir],[data-reparc],[data-vistas],[data-sonovas],[data-mais],[data-plano],[data-plano-del],[data-manual],[data-manual-del],#salvarMetas,#sair');
+  const t = e.target.closest('[data-aba],[data-ciclo],[data-filtro],[data-passo],[data-tog],[data-cartao],[data-salvar-metas],[data-parc],[data-parc-outro],[data-periodo],[data-selcart],[data-selgrupo],[data-ddcart],[data-vercir],[data-reparc],[data-vistas],[data-sonovas],[data-mais],[data-plano],[data-plano-del],[data-manual],[data-manual-del],[data-sem],[data-fg],[data-fgd],#salvarMetas,#sair');
   if (!t) return;
+  if (t.dataset.sem !== undefined) { semSel = t.dataset.sem === 'mes' ? 'mes' : Number(t.dataset.sem); fGrupoD = ''; desenhar(); return; }
+  if (t.dataset.fgd !== undefined) { e.preventDefault(); fGrupoD = fGrupoD === t.dataset.fgd ? '' : t.dataset.fgd; desenhar(); if (fGrupoD) $('listaDia')?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  if (t.dataset.fg !== undefined) { e.preventDefault(); const g = t.dataset.fg;
+    if (aba === 'painel') { aba = 'ciclo'; sel = atual; fGrupo = g; await carregarCiclo(); } else fGrupo = fGrupo === g ? '' : g;
+    desenhar(); if (fGrupo) $('listaLanc')?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   if (t.dataset.ddcart) { cartAberto = !cartAberto; desenhar(); return; }
   if (t.dataset.manual !== undefined) { manualAberto = t.dataset.manual === '1'; avisoManual = ''; desenhar(); if (manualAberto) $('mLoja')?.focus(); return; }
   if (t.dataset.manualDel) { e.preventDefault(); if (!confirm('Excluir esta conta manual? Ela sai do orçamento.')) return;
