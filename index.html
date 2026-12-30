@@ -274,6 +274,7 @@ const pagDe = c => new Date(c.getFullYear(), c.getMonth() + 2, 1);   // mês do 
 const nomeCurto = c => { const f = pagDe(c); return MES[f.getMonth()] + '/' + String(f.getFullYear()).slice(2); };
 const nomeLongo = c => { const f = fimDe(c); return `${c.getDate()} ${MES[c.getMonth()]} – ${f.getDate()} ${MES[f.getMonth()]}`; };
 const TIPO = {dia:{n:'Dia a dia', cor:'var(--dia)', cl:'var(--dia-cl)'}, parc:{n:'Parcelados/Sazonais', cor:'var(--parc)', cl:'var(--parc-cl)'}, fixo:{n:'Outros', cor:'var(--fixo)', cl:'var(--fixo-cl)'}, cir:{n:'Cirurgia', cor:'var(--cir)', cl:'var(--cir-cl)'}};
+let excl = [], leitura = null, avisoSinc = '';
 const ehProv = x => x.origem === 'manual' && String(x.texto || '').startsWith('Provis');   // lançada à mão até o banco ou o SMS trazer
 const gnome = g => g === 'Outros' ? 'Sem classificação' : g;   // tipo de compra ainda sem regra (não confundir com a meta Outros)
 const TIPOS = ['dia', 'fixo', 'parc'];
@@ -309,6 +310,9 @@ async function carregarBase() {
     if (cq.error) { compErro = cq.error.message; break; }
     comp.push(...cq.data); if (cq.data.length < 1000) break;
   }
+  const ex = await sb.from('compras').select('id,quando,data_compra,valor,loja,texto,origem,parc_num,parc_tot').eq('excluida', true).order('quando', {ascending: false}).limit(300);
+  excl = ex.error ? [] : ex.data;
+  const lb = await sb.rpc('leitura_banco'); leitura = lb.error ? null : lb.data;
   const [gr, tg] = await Promise.all([sb.from('grupos_regras').select('grupo'), sb.from('tipos_grupo').select('grupo')]);
   gruposBase = [...new Set(['Dentista', 'Compras', 'Energia', ...[...(gr.data || []), ...(tg.data || [])].map(x => x.grupo)])];
   // meta gravada com ponto de milhar lido como vírgula (9.300 virou 9,3): volta para milhar e avisa na tela Metas
@@ -554,7 +558,7 @@ function telaCompras() {
       ? `<select data-nparc="${x.compra_id}" aria-label="Parcelas" class="${x.parc_ok ? '' : 'pede'}">${x.parc_ok ? '' : '<option value="">Parcelas?</option>'}${Array.from({length: 24}, (_, i) => i + 1).map(n => `<option value="${n}" ${x.parc_ok && n === x.parcelas ? 'selected' : ''}>${n === 1 ? 'À vista' : n + 'x'}</option>`).join('')}</select>`
       : `<span class="fixa">${x.parcelas > 1 ? `Parcela ${x.parcela}/${x.parcelas}` : 'À vista'}</span>`;
     linhas += `<div class="cp ${x.conta ? '' : 'fora'}"><div class="cp1"><div style="min-width:0"><div class="loja">${nova ? '<i class="selo" style="background:#fef0c7;color:#93370d">nova</i> ' : ''}${esc(x.loja || x.texto || 'Compra')}</div>
-        <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)} · ${sms ? 'SMS' : (x.origem === 'manual' ? `${ehProv(x) ? '<b>provisória</b> (sai quando o banco lançar)' : 'manual'} · <a href="#" data-manual-del="${x.compra_id}">excluir</a>` : 'banco')}${x.cartao ? ' · ' + esc(apelido(x.cartao)) : ''} · paga em ${nomeCurto(new Date(...x.ciclo.split('-').map((v, i) => i === 1 ? v - 1 : +v)))}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}</div></div>
+        <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)} · ${sms ? 'SMS' : (x.origem === 'manual' ? `${ehProv(x) ? '<b>provisória</b> (sai quando o banco lançar)' : 'manual'}` : 'banco')}${x.compra_id ? ` · <a href="#" data-excluir="${x.compra_id}">excluir</a>` : ''}${x.cartao ? ' · ' + esc(apelido(x.cartao)) : ''} · paga em ${nomeCurto(new Date(...x.ciclo.split('-').map((v, i) => i === 1 ? v - 1 : +v)))}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}</div></div>
         <div class="v">${brl(sms ? x.valor_total : x.valor, 2)}</div></div>
       <div class="cp2">${parc}
         <select data-tipo="${x.compra_id}" aria-label="Meta"><option value="">${x.tipo_fixado ? 'Voltar ao automático' : 'Meta: ' + TIPO[x.tipo].n}</option>${[...TIPOS, 'cir'].map(t => `<option value="${t}" ${x.tipo_fixado && x.tipo === t ? 'selected' : ''}>→ ${TIPO[t].n}</option>`).join('')}</select>
@@ -562,7 +566,9 @@ function telaCompras() {
         <button class="pil ${x.rotina ? '' : 'off'}" data-tog="${x.compra_id}" ${x.cartao_conta ? '' : 'disabled'}>${x.rotina ? '✓ Contando' : '✕ Fora'}</button></div></div>`; });
   return `<div class="sec"><div><h2>Compras</h2><p>Tudo que entrou pelo SMS ou pelo banco, da entrada mais recente para a mais antiga. O que você classificar aqui vale em todas as telas.</p></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="seg"><button data-sonovas="0" class="${soNovas ? '' : 'on'}">Todas</button><button data-sonovas="1" class="${soNovas ? 'on' : ''}">Novas (${novas})</button></div>
-      ${novas ? '<button class="btn sec2" data-vistas style="padding:8px 12px;font-size:12.5px">Marcar como vistas</button>' : ''}</div></div>
+      ${novas ? '<button class="btn sec2" data-vistas style="padding:8px 12px;font-size:12.5px">Marcar como vistas</button>' : ''}
+      <button class="btn sec2" data-sinc style="padding:8px 12px;font-size:12.5px">↻ Atualizar banco</button></div></div>
+    <p class="nota" style="margin:-4px 0 10px">${avisoSinc ? '<b>' + esc(avisoSinc) + '</b>' : (leitura ? 'Banco lido por último em ' + new Date(leitura).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + '. Ele se atualiza sozinho 4 vezes ao dia.' : 'A leitura automática do banco ainda não está ligada.')}</p>
     ${quadroManual(todosGrupos)}
     <div class="card"><div class="filtros"><input id="busca" type="search" placeholder="Buscar loja…" value="${esc(busca)}">
       <select id="fGrupoC"><option value="">Todas as classificações</option>${gruposC.map(g => `<option value="${esc(g)}" ${g === fGrupoC ? 'selected' : ''}>${esc(gnome(g))}</option>`).join('')}</select>
@@ -570,7 +576,8 @@ function telaCompras() {
       <label class="nota" style="display:flex;gap:6px;align-items:center;margin:2px 0 6px"><input type="checkbox" id="futuras" ${futuras ? 'checked' : ''}> Mostrar também as parcelas futuras (lançamentos com data à frente)</label>
       <p class="nota" style="margin:4px 0 0">${vis.length} lançamentos · ${brl(somaVis, 2)}. "Nova" = entrou depois da última vez que você marcou como vistas neste aparelho.</p>
       ${compErro ? `<div class="vazio ruim">Não consegui ler as compras: ${esc(compErro)}<br>Isso acontece quando a atualização do banco ainda não foi rodada no Supabase.</div>` : (linhas || '<div class="vazio">Nenhuma compra com esses filtros.</div>')}
-      ${vis.length > qtdVis ? `<p style="text-align:center;margin:14px 0 0"><button class="btn sec2" data-mais>Mostrar mais (${vis.length - qtdVis} restantes)</button></p>` : ''}</div>`;
+      ${vis.length > qtdVis ? `<p style="text-align:center;margin:14px 0 0"><button class="btn sec2" data-mais>Mostrar mais (${vis.length - qtdVis} restantes)</button></p>` : ''}</div>
+    ${excl.length ? `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Excluídas (${excl.length})</summary><p class="nota" style="margin:6px 0">Compras que você excluiu. Não entram em nenhuma soma. Toque em restaurar para voltar.</p>${excl.map(x => `<div class="lin"><div style="min-width:0"><div class="loja">${esc(x.loja || x.texto || 'Compra')}</div><div class="sub">${new Date(x.data_compra ? x.data_compra + 'T12:00:00' : x.quando).toLocaleDateString('pt-BR')}${x.parc_tot > 1 ? ' · parcela ' + x.parc_num + '/' + x.parc_tot : ''} · ${x.origem === 'sms' ? 'SMS' : 'banco'} · <a href="#" data-restaurar="${x.id}">restaurar</a></div></div><div class="v">${brl(x.valor, 2)}</div></div>`).join('')}</details>` : ''}`;
 }
 
 function telaCiclo() {
@@ -586,7 +593,7 @@ function telaCiclo() {
       <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${x.data_compra ? 'compra ' + new Date(x.data_compra + 'T12:00:00').toLocaleDateString('pt-BR') + ' · ' : ''}parcela ${x.parcela}/${x.parcelas}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''} · <b>prevista</b>: o banco ainda não lançou</div></div>
       <div class="v">${brl(x.valor, 2)}</div><span class="pil" style="cursor:default">Guardada</span></div>`;
     return `<div class="lin ${fora ? 'fora' : ''}"><div style="min-width:0"><div class="loja">${esc(x.loja || x.texto || 'Compra')}</div>
-      <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)}${x.parcelas > 1 ? ` · parcela ${x.parcela}/${x.parcelas}` : ''}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.prevista ? ' · <b>prevista</b> (o banco ainda não lançou)' : ''}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}${Number(x.valor) < 0 ? ' · estorno' : ''}${x.origem === 'sms' ? ` · SMS · <a href="#" data-reparc="${x.compra_id}">mudar parcelas</a>` : ''}${x.origem === 'manual' ? ` · ${ehProv(x) ? '<b>provisória</b>' : 'manual'} · <a href="#" data-manual-del="${x.compra_id}">excluir</a>` : ''}</div>
+      <div class="sub"><i style="background:${TIPO[x.tipo].cor}"></i>${dataCompra(x)}${x.parcelas > 1 ? ` · parcela ${x.parcela}/${x.parcelas}` : ''}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.prevista ? ' · <b>prevista</b> (o banco ainda não lançou)' : ''}${!x.cartao_conta ? ' · cartão fora do orçamento' : ''}${Number(x.valor) < 0 ? ' · estorno' : ''}${x.origem === 'sms' ? ` · SMS · <a href="#" data-reparc="${x.compra_id}">mudar parcelas</a>` : ''}${x.origem === 'manual' ? ` · ${ehProv(x) ? '<b>provisória</b>' : 'manual'}` : ''}${x.compra_id ? ` · <a href="#" data-excluir="${x.compra_id}">excluir</a>` : ''}</div>
       <select data-tipo="${x.compra_id}" aria-label="Meta em que a compra entra"><option value="">${x.tipo_fixado ? 'Voltar ao automático' : 'Meta: ' + TIPO[x.tipo].n}</option>${[...TIPOS, 'cir'].map(t => `<option value="${t}" ${x.tipo_fixado && x.tipo === t ? 'selected' : ''}>→ ${TIPO[t].n}</option>`).join('')}</select>
       <select data-grupo="${x.compra_id}" aria-label="Tipo de compra">${todosGrupos.map(g => `<option value="${esc(g)}" ${g === x.grupo ? 'selected' : ''}>${esc(gnome(g))}</option>`).join('')}<option value="__novo">+ Novo tipo…</option></select></div>
       <div class="v">${brl(x.valor, 2)}</div>
@@ -671,7 +678,7 @@ function telaDia() {
         ${gs.length ? gs.map(([g, v]) => `<div class="grp ${fGrupoD === g ? 'sel' : ''}" data-fgd="${esc(g)}"><span>${esc(gnome(g))}</span><b>${brl(v)} <span style="font-weight:600;color:var(--mudo);font-size:12px">${pct(v, totPer)}%</span></b><div class="tr"><i style="width:${Math.max(0, v) / maxG * 100}%;background:var(--dia)"></i></div></div>`).join('') : '<div class="vazio">Nenhuma compra neste período.</div>'}</div>
       <div class="card" id="listaDia"><div class="sec" style="margin:0 0 4px"><div><h2 style="font-size:15px">Compras · ${fGrupoD ? esc(gnome(fGrupoD)) + ' · ' : ''}${nomePer}</h2><p>${lista.length} compras · ${brl(somaL, 2)}</p></div></div>
         ${lista.map(x => `<div class="lin" style="grid-template-columns:1fr auto"><div style="min-width:0"><div class="loja">${esc(x.loja || x.texto || 'Compra')}</div>
-          <div class="sub"><i style="background:var(--dia)"></i>${dm(x._d)} · ${esc(gnome(x.grupo))}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.origem === 'sms' ? ' · SMS' : (x.origem === 'manual' ? (ehProv(x) ? ' · <b>provisória</b>' : ' · manual') : '')}</div></div><div class="v">${brl(x.valor, 2)}</div></div>`).join('') || '<div class="vazio">Nenhuma compra com esse filtro.</div>'}
+          <div class="sub"><i style="background:var(--dia)"></i>${dm(x._d)} · ${esc(gnome(x.grupo))}${x.cartao ? ' · ' + esc(cartCurto(x.cartao)) : ''}${x.origem === 'sms' ? ' · SMS' : (x.origem === 'manual' ? (ehProv(x) ? ' · <b>provisória</b>' : ' · manual') : '')}${x.compra_id ? ` · <a href="#" data-excluir="${x.compra_id}">excluir</a>` : ''}</div></div><div class="v">${brl(x.valor, 2)}</div></div>`).join('') || '<div class="vazio">Nenhuma compra com esse filtro.</div>'}
         <p class="nota" style="margin:10px 0 0">Para mudar a classificação de uma compra, use a tela Compras. Compras com data anterior ao dia 22 que caem nesta fatura contam na semana 1.</p></div></div>`;
 }
 
@@ -754,7 +761,7 @@ async function recarregar(comCiclo = true) {
 
 // ---------- interação ----------
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-aba],[data-ciclo],[data-filtro],[data-passo],[data-tog],[data-cartao],[data-salvar-metas],[data-parc],[data-parc-outro],[data-periodo],[data-selcart],[data-selgrupo],[data-ddcart],[data-vercir],[data-reparc],[data-vistas],[data-sonovas],[data-mais],[data-plano],[data-plano-del],[data-manual],[data-manual-del],[data-sem],[data-fg],[data-fgd],#salvarMetas,#sair');
+  const t = e.target.closest('[data-aba],[data-ciclo],[data-filtro],[data-passo],[data-tog],[data-cartao],[data-salvar-metas],[data-parc],[data-parc-outro],[data-periodo],[data-selcart],[data-selgrupo],[data-ddcart],[data-vercir],[data-reparc],[data-vistas],[data-sonovas],[data-mais],[data-plano],[data-plano-del],[data-manual],[data-manual-del],[data-excluir],[data-restaurar],[data-sinc],[data-sem],[data-fg],[data-fgd],#salvarMetas,#sair');
   if (!t) return;
   if (t.dataset.sem !== undefined) { semSel = t.dataset.sem === 'mes' ? 'mes' : Number(t.dataset.sem); fGrupoD = ''; desenhar(); return; }
   if (t.dataset.fgd !== undefined) { e.preventDefault(); fGrupoD = fGrupoD === t.dataset.fgd ? '' : t.dataset.fgd; desenhar(); if (fGrupoD) $('listaDia')?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
@@ -763,6 +770,19 @@ document.addEventListener('click', async e => {
     desenhar(); if (fGrupo) $('listaLanc')?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   if (t.dataset.ddcart) { cartAberto = !cartAberto; desenhar(); return; }
   if (t.dataset.manual !== undefined) { manualAberto = t.dataset.manual === '1'; avisoManual = ''; desenhar(); if (manualAberto) $('mLoja')?.focus(); return; }
+  if (t.dataset.excluir) { e.preventDefault(); const x = [...comp, ...lanc].find(y => String(y.compra_id) === t.dataset.excluir) || {};
+    const msg = x.origem === 'manual' ? 'Excluir esta conta? Ela é apagada e sai do orçamento.'
+      : (x.origem === 'openfinance' && x.parcelas > 1 ? 'Excluir esta compra parcelada? Saem TODAS as parcelas dela, as já lançadas e as futuras.' : 'Excluir esta compra? Ela sai de todas as telas e somas.') + ' Dá para restaurar depois, no fim da tela Compras.';
+    if (!confirm(msg)) return;
+    const {error} = await sb.rpc('excluir_compra', {p_id: Number(t.dataset.excluir)});
+    if (error) alert('Não excluiu: ' + error.message + '\n\nSe a mensagem fala que a função não existe, falta rodar a atualização 16 no Supabase.');
+    recarregar(); return; }
+  if (t.dataset.restaurar) { e.preventDefault(); const {error} = await sb.rpc('restaurar_compra', {p_id: Number(t.dataset.restaurar)});
+    if (error) alert('Não restaurou: ' + error.message); recarregar(); return; }
+  if (t.dataset.sinc !== undefined) { t.disabled = true; const {data: rs, error} = await sb.rpc('atualizar_banco');
+    avisoSinc = error ? 'Não consegui pedir a leitura: ' + error.message : rs === 'aguarde' ? 'Já pedi há pouco. Espere 2 minutos e toque de novo.' : 'Pedido enviado ao banco. A tela se atualiza sozinha em cerca de 1 minuto.'; desenhar();
+    if (!error) [40000, 90000].forEach((ms, i) => setTimeout(() => { if (i) avisoSinc = ''; recarregar(); }, ms));
+    return; }
   if (t.dataset.manualDel) { e.preventDefault(); if (!confirm('Excluir esta conta manual? Ela sai do orçamento.')) return;
     const {error} = await sb.from('compras').delete().eq('id', t.dataset.manualDel).eq('origem', 'manual');
     avisoManual = error ? 'Não excluiu: ' + error.message : 'Conta manual excluída.'; recarregar(); return; }
